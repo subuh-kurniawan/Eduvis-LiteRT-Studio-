@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Panduan lengkap EduVis LiteRT Studio dalam Bahasa Indonesia.">
+    <title>Panduan Indonesia — EduVis LiteRT Studio</title>
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <div class="docs-shell">
+      <aside class="docs-sidebar">
+        <a class="brand" href="./">EduVis LiteRT Studio</a>
+        <p class="brand-note">Dokumentasi Bahasa Indonesia</p>
+        <div class="language-switch"><a class="current" href="./" lang="id">ID</a><a href="../en/" lang="en">EN</a></div>
+        <nav aria-label="Daftar isi">
+          <a href="#ringkasan">Ringkasan</a><a href="#fitur">Fitur</a><a href="#arsitektur">Arsitektur</a>
+          <a href="#persyaratan">Persyaratan</a><a href="#mulai">Mulai cepat</a><a href="#konfigurasi">Konfigurasi</a>
+          <a href="#tts">TTS lokal</a><a href="#pengembangan">Pengembangan</a><a href="#privasi">Privasi</a>
+          <a href="#troubleshooting">Pemecahan masalah</a><a href="#struktur">Struktur proyek</a><a href="#pages">GitHub Pages</a>
+        </nav>
+      </aside>
+      <main class="docs-content">
+        <p class="eyebrow">PANDUAN PROYEK</p>
+        <h1>EduVis LiteRT Studio</h1>
+        <p class="lead">Workspace AI lokal untuk chat, Generative UI, agent tools, analisis dokumen, dan aplikasi native macOS—dengan integrasi cloud opsional yang dijelaskan secara eksplisit.</p>
+        <p><a href="../">Pilih bahasa dokumentasi</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-#readme">Buka README repository</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-">Repository GitHub</a></p>
+
+        <section id="ringkasan">
+          <h2>Ringkasan</h2>
+          <p>EduVis LiteRT Studio menggabungkan antarmuka Next.js/React dengan runtime LiteRT-LM lokal yang kompatibel dengan API OpenAI. Aplikasi menyediakan beberapa mode percakapan, renderer visual, penyimpanan workspace lokal, dan shell macOS berbasis Swift/WebKit.</p>
+          <div class="callout"><strong>Catatan privasi:</strong> model LiteRT-LM dapat dijalankan lokal. Gemini Live adalah integrasi eksternal yang memerlukan internet dan API key; jangan menganggap semua fitur atau semua sumber data sepenuhnya offline.</div>
+          <p>Data thread, dokumen, memori, dan artefak workspace disimpan oleh aplikasi pada mesin yang menjalankan server. Pada konfigurasi lokal, basis data utama berada di <code>.data/litert-openui.db</code>. Lindungi direktori ini seperti data pengguna lainnya.</p>
+        </section>
+
+        <section id="fitur">
+          <h2>Fitur utama</h2>
+          <h3>Mode kerja</h3>
+          <ul>
+            <li><strong>Chat:</strong> percakapan umum dengan Markdown, renderer visual, lampiran, dan ekspor.</li>
+            <li><strong>GenUI:</strong> keluaran OpenUI untuk kartu, formulir, kuis, dan UI interaktif.</li>
+            <li><strong>Agent:</strong> pemanggilan alat lokal untuk kalkulasi, konversi, dokumen, dan diagnostik.</li>
+            <li><strong>Tim Agen:</strong> alur multi-langkah untuk perencanaan, eksekusi, dan peninjauan hasil.</li>
+          </ul>
+          <h3>Konten, dokumen, dan renderer</h3>
+          <ul>
+            <li>Mermaid, Chart.js, KaTeX, HTML sandbox, SVG, Markdown, dan kode.</li>
+            <li>Ekstraksi dokumen dan pencarian konteks melalui indeks lokal.</li>
+            <li>Pratinjau visual, tabel data aksesibel, ekspor, serta alat bantu perbaikan format.</li>
+          </ul>
+          <h3>Workspace dan perangkat</h3>
+          <ul>
+            <li>Riwayat thread, folder, pencarian, pin, bookmark, memori, fork, dan ekspor.</li>
+            <li>Antarmuka Bahasa Indonesia/English melalui tombol ID/EN; pilihan bahasa disimpan secara lokal di browser.</li>
+            <li>Sinkronisasi real-time antar tab/perangkat melalui endpoint SSE aplikasi.</li>
+            <li>Shell native macOS untuk pemilih berkas, clipboard, izin perangkat, dan berbagi LAN yang dikonfigurasi aplikasi.</li>
+            <li>TTS/ASR lokal tersedia setelah runtime serta dependensi yang diperlukan dipasang.</li>
+          </ul>
+        </section>
+
+        <section id="arsitektur">
+          <h2>Arsitektur dan alur data</h2>
+          <ol>
+            <li>Browser atau shell macOS memuat UI Next.js.</li>
+            <li>UI mengirim permintaan ke route aplikasi Next.js.</li>
+            <li>Route chat meneruskan inferensi ke endpoint LiteRT-LM yang dikonfigurasi, biasanya di loopback.</li>
+            <li>Workspace menyimpan thread dan data lokal melalui modul persistence/SQLite.</li>
+            <li>Endpoint events menyiarkan perubahan sinkronisasi kepada klien yang terhubung.</li>
+            <li>Integrasi pihak ketiga, bila digunakan, mengikuti kebijakan dan jaringan penyedia tersebut.</li>
+          </ol>
+          <p>Mermaid, KaTeX, Chart.js, dan pustaka frontend lain yang dipakai renderer berada di <code>public/vendor/</code>; pemberitahuan lisensi disimpan di <code>public/vendor/licenses/</code>.</p>
+        </section>
+
+        <section id="persyaratan">
+          <h2>Persyaratan</h2>
+          <table>
+            <thead><tr><th>Komponen</th><th>Kapan dibutuhkan</th><th>Catatan</th></tr></thead>
+            <tbody>
+              <tr><td>Node.js dan npm</td><td>Pengembangan/build web</td><td>Gunakan lockfile dengan <code>npm ci</code>.</td></tr>
+              <tr><td>LiteRT-LM</td><td>Inferensi model lokal</td><td>Jalankan server di URL OpenAI-compatible yang tersedia untuk aplikasi.</td></tr>
+              <tr><td>macOS + Xcode CLT</td><td>Build aplikasi native</td><td>Toolchain Swift/SDK harus tersedia.</td></tr>
+              <tr><td>Python 3.11</td><td>TTS/ASR lokal</td><td>Setup runtime terisolasi dan model sesuai lisensi.</td></tr>
+              <tr><td>Internet/API key</td><td>Gemini Live dan integrasi cloud tertentu</td><td>Opsional; bukan bagian dari inferensi lokal.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="mulai">
+          <h2>Mulai cepat</h2>
+          <h3>Menjalankan web app</h3>
+          <pre><code>npm ci
+cp .env.example .env.local
+npm run dev</code></pre>
+          <p>Jalankan LiteRT-LM sebagai proses terpisah, lalu buka URL lokal yang dicetak Next.js. Jangan membuka port ke jaringan publik tanpa memahami autentikasi dan konfigurasi jaringan.</p>
+          <h3>Helper lokal dan berbagi jaringan</h3>
+          <pre><code>npm run dev:local</code></pre>
+          <p>Perintah ini menjalankan <code>scripts/start_local.py --share</code>. Baca script dan opsi yang tersedia sebelum menggunakannya pada jaringan bersama.</p>
+          <h3>Membangun seluruh aplikasi</h3>
+          <pre><code>npm run build:all</code></pre>
+          <p>Perintah ini membangun web Next.js dan shell macOS. Untuk paket DMG pengujian, gunakan <code>npm run package:macos</code> setelah persyaratan packaging terpenuhi.</p>
+        </section>
+
+        <section id="konfigurasi">
+          <h2>Konfigurasi runtime</h2>
+          <p>Salin template ke <code>.env.local</code>. File ini diabaikan Git dan tidak boleh dipublikasikan.</p>
+          <pre><code>LITERTLM_BASE_URL=http://127.0.0.1:1235/v1
+# Opsional:
+# LITERTLM_MODEL=nama-model
+# LITERTLM_API_KEY=local
+# LITERTLM_EXECUTABLE=/path/ke/litert-lm
+# LITERTLM_STARTUP_TIMEOUT=300</code></pre>
+          <p>Nama variabel dan nilai opsional mengikuti implementasi server/runtime yang sedang dipakai. Jangan menaruh kredensial layanan nyata di source code atau contoh konfigurasi.</p>
+          <h3>Data lokal</h3>
+          <p>Basis data workspace dan indeks runtime berada di direktori data lokal. Buat backup hanya dengan mekanisme yang sesuai, batasi akses file backup, dan jangan commit backup pengguna ke repository.</p>
+        </section>
+
+        <section id="tts">
+          <h2>Menyiapkan TTS/ASR lokal</h2>
+          <pre><code>python3.11 scripts/setup_local_tts.py</code></pre>
+          <p>Script membuat environment terpisah di <code>tts_engine/.venv_tts/</code>, tetapi tidak mengunduh source TTS atau bobot model. Source TTS-Indonesia-Gratis dan aset model tidak disertakan di repository ini karena merupakan dependensi pihak ketiga dengan ketentuan penggunaan tersendiri. Ikuti petunjuk di <a href="https://github.com/drat/TTS-Indonesia-Gratis">repository upstream</a>, tempatkan source dan aset yang diperlukan pada path yang diperiksa script, lalu jalankan setup. README upstream menyatakan model tidak boleh digunakan untuk tujuan komersial; tinjau seluruh lisensi sebelum memakai atau mendistribusikan aset. TTS bersifat opsional.</p>
+          <p>Jika TTS gagal, periksa versi Python, instalasi paket, ketersediaan model, port lokal, dan log proses. Jangan menyalin model besar atau output runtime ke GitHub.</p>
+        </section>
+
+        <section id="pengembangan">
+          <h2>Pengembangan dan pengujian</h2>
+          <pre><code>npm test
+npm run lint
+npm run typecheck
+npm run build</code></pre>
+          <p>Untuk perubahan streaming, state, rendering, API, atau alur server, gunakan <code>npm run build:all</code> agar target web dan native ikut diverifikasi. Tes regresi berada di <code>tests/</code>.</p>
+          <p>Perubahan dokumentasi saja tidak memerlukan build aplikasi. Perubahan kode harus mempertahankan format dan pola yang sudah digunakan proyek.</p>
+        </section>
+
+        <section id="privasi">
+          <h2>Privasi, keamanan, dan distribusi</h2>
+          <ul>
+            <li>Jangan commit <code>.env.local</code>, API key, basis data lokal, arsip backup, environment Python, model, atau hasil build.</li>
+            <li>Jangan menganggap layanan cloud bersifat lokal. Tinjau data yang dikirim ke provider sebelum mengaktifkan integrasi.</li>
+            <li>Gunakan berbagi LAN hanya pada jaringan tepercaya. HTTPS dan konfigurasi jaringan menentukan kemampuan perangkat lain mengakses aplikasi.</li>
+            <li>Tinjau semua script pengunduhan dan setup sebelum menjalankannya.</li>
+            <li>Paket macOS unsigned/notarization-free hanya cocok untuk pengujian; distribusi publik memerlukan penandatanganan dan notarization sesuai kebutuhan Apple.</li>
+            <li>Pertahankan pemberitahuan lisensi pada aset vendor dan TTS.</li>
+          </ul>
+          <div class="callout warning"><strong>Lisensi:</strong> lisensi proyek utama perlu ditetapkan oleh pemilik repository. Komponen vendored, model, suara, dan aset pihak ketiga memiliki lisensi terpisah; periksa berkas lisensi terkait sebelum redistribusi.</div>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Pemecahan masalah</h2>
+          <h3>UI tidak dapat menghubungi LiteRT-LM</h3>
+          <ul><li>Pastikan server model aktif.</li><li>Periksa <code>LITERTLM_BASE_URL</code> dan kecocokan port.</li><li>Periksa log Next.js serta respons API server model.</li></ul>
+          <h3>Renderer visual tidak muncul</h3>
+          <ul><li>Pastikan aset yang diperlukan tersedia di <code>public/vendor/</code>.</li><li>Periksa Console dan Network browser untuk error pemuatan asset.</li><li>Pastikan sumber Mermaid/Chart.js/TeX valid dan tidak terlalu besar.</li></ul>
+          <h3>TTS atau kamera/mikrofon gagal</h3>
+          <ul><li>Periksa permission macOS/browser dan perangkat input/output.</li><li>Pastikan runtime lokal dan model sudah disiapkan.</li><li>Fitur kamera/mikrofon lintas perangkat biasanya memerlukan konteks aman HTTPS.</li></ul>
+          <h3>Build native gagal</h3>
+          <ul><li>Pasang Xcode Command Line Tools dan pastikan Swift compiler tersedia.</li><li>Ikuti versi toolchain yang disebut script packaging.</li><li>Jalankan tes/lint/typecheck sebelum mengulang packaging.</li></ul>
+        </section>
+
+        <section id="struktur">
+          <h2>Struktur repository</h2>
+          <table>
+            <thead><tr><th>Path</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td><code>src/app/</code></td><td>Route UI/API Next.js, metadata, dan stylesheet.</td></tr>
+              <tr><td><code>src/components/</code></td><td>Workspace dan komponen interaktif.</td></tr>
+              <tr><td><code>src/lib/</code></td><td>Helper runtime, persistence, renderer, dan pemrosesan data.</td></tr>
+              <tr><td><code>public/vendor/</code></td><td>Asset renderer lokal beserta pemberitahuan lisensinya.</td></tr>
+              <tr><td><code>macos/</code></td><td>Shell Swift, build, dan packaging macOS.</td></tr>
+              <tr><td><code>scripts/</code></td><td>Helper development, backup, dan setup TTS.</td></tr>
+              <tr><td><code>tests/</code></td><td>Suite tes Node.js.</td></tr>
+              <tr><td><code>docs/</code></td><td>Dokumentasi statis Indonesia/English.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="pages">
+          <h2>Menerbitkan dokumentasi GitHub Pages</h2>
+          <ol>
+            <li>Push branch <code>main</code> ke GitHub.</li>
+            <li>Buka repository <strong>Settings → Pages</strong>.</li>
+            <li>Pada <strong>Build and deployment</strong>, pilih source <strong>GitHub Actions</strong>.</li>
+            <li>Workflow <code>.github/workflows/pages.yml</code> akan mengirim isi <code>docs/</code> saat ada push ke <code>main</code> atau dijalankan manual.</li>
+            <li>Tunggu workflow selesai, lalu gunakan URL Pages yang ditampilkan GitHub Actions.</li>
+          </ol>
+          <p>Jika deployment gagal, pastikan Pages diaktifkan, workflow memiliki permissions yang diperlukan, dan environment <code>github-pages</code> tersedia.</p>
+        </section>
+
+        <footer class="docs-footer">EduVis LiteRT Studio · Dokumentasi dapat berubah mengikuti source code. Periksa konfigurasi dan lisensi aktual sebelum distribusi.</footer>
+      </main>
+    </div>
+  </body>
+</html>

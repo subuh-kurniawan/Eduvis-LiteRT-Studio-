@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Complete EduVis LiteRT Studio documentation in English.">
+    <title>English Guide — EduVis LiteRT Studio</title>
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <div class="docs-shell">
+      <aside class="docs-sidebar">
+        <a class="brand" href="./">EduVis LiteRT Studio</a>
+        <p class="brand-note">English documentation</p>
+        <div class="language-switch"><a href="../id/" lang="id">ID</a><a class="current" href="./" lang="en">EN</a></div>
+        <nav aria-label="Table of contents">
+          <a href="#overview">Overview</a><a href="#features">Features</a><a href="#architecture">Architecture</a>
+          <a href="#requirements">Requirements</a><a href="#quickstart">Quick start</a><a href="#configuration">Configuration</a>
+          <a href="#tts">Local TTS</a><a href="#development">Development</a><a href="#privacy">Privacy</a>
+          <a href="#troubleshooting">Troubleshooting</a><a href="#structure">Project structure</a><a href="#pages">GitHub Pages</a>
+        </nav>
+      </aside>
+      <main class="docs-content">
+        <p class="eyebrow">PROJECT GUIDE</p>
+        <h1>EduVis LiteRT Studio</h1>
+        <p class="lead">A local AI workspace for chat, Generative UI, agent tools, document analysis, and a native macOS app—with optional cloud integrations clearly identified.</p>
+        <p><a href="../">Choose documentation language</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-#readme">Open repository README</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-">GitHub repository</a></p>
+
+        <section id="overview">
+          <h2>Overview</h2>
+          <p>EduVis LiteRT Studio combines a Next.js/React interface with a local LiteRT-LM runtime that is compatible with the OpenAI API. It provides multiple conversation modes, visual renderers, local workspace persistence, and a Swift/WebKit macOS shell.</p>
+          <div class="callout"><strong>Privacy note:</strong> LiteRT-LM models can run locally. Gemini Live is an external integration that requires internet access and an API key; do not assume every feature or data source is fully offline.</div>
+          <p>Threads, documents, memories, and workspace artifacts are stored by the application on the machine running the server. In a local setup, the main database is at <code>.data/litert-openui.db</code>. Protect this directory as user data.</p>
+        </section>
+
+        <section id="features">
+          <h2>Features</h2>
+          <h3>Work modes</h3>
+          <ul>
+            <li><strong>Chat:</strong> general conversation with Markdown, visual renderers, attachments, and export.</li>
+            <li><strong>GenUI:</strong> OpenUI output for cards, forms, quizzes, and interactive interfaces.</li>
+            <li><strong>Agent:</strong> local tool calls for calculations, conversions, documents, and diagnostics.</li>
+            <li><strong>Agent Council:</strong> a multi-step planner, executor, and reviewer workflow.</li>
+          </ul>
+          <h3>Content, documents, and rendering</h3>
+          <ul>
+            <li>Mermaid, Chart.js, KaTeX, sandboxed HTML, SVG, Markdown, and code.</li>
+            <li>Document extraction and contextual search through a local index.</li>
+            <li>Visual previews, accessible data tables, exports, and format-repair helpers.</li>
+          </ul>
+          <h3>Workspace and devices</h3>
+          <ul>
+            <li>Thread history, folders, search, pinning, bookmarks, memories, forks, and exports.</li>
+            <li>Indonesian/English interface selection via the ID/EN control; the preference is stored locally in the browser.</li>
+            <li>Real-time synchronization across connected tabs/devices using the app's SSE endpoint.</li>
+            <li>A native macOS shell for file pickers, clipboard, device permissions, and app-configured LAN sharing.</li>
+            <li>Local TTS/ASR is available after installing the required runtime and dependencies.</li>
+          </ul>
+        </section>
+
+        <section id="architecture">
+          <h2>Architecture and data flow</h2>
+          <ol>
+            <li>The browser or macOS shell loads the Next.js UI.</li>
+            <li>The UI sends requests to Next.js application routes.</li>
+            <li>The chat route forwards inference to the configured LiteRT-LM endpoint, usually on loopback.</li>
+            <li>The workspace persists threads and local data through its persistence/SQLite modules.</li>
+            <li>The events endpoint broadcasts synchronization updates to connected clients.</li>
+            <li>When enabled, third-party integrations follow their providers' network and data policies.</li>
+          </ol>
+          <p>Mermaid, KaTeX, Chart.js, and other frontend assets used by the renderer are stored in <code>public/vendor/</code>; license notices are in <code>public/vendor/licenses/</code>.</p>
+        </section>
+
+        <section id="requirements">
+          <h2>Requirements</h2>
+          <table>
+            <thead><tr><th>Component</th><th>Required for</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Node.js and npm</td><td>Web development/build</td><td>Use the lockfile with <code>npm ci</code>.</td></tr>
+              <tr><td>LiteRT-LM</td><td>Local model inference</td><td>Run an OpenAI-compatible server reachable by the app.</td></tr>
+              <tr><td>macOS + Xcode CLT</td><td>Native app build</td><td>Swift compiler and SDK must be available.</td></tr>
+              <tr><td>Python 3.11</td><td>Local TTS/ASR</td><td>Set up an isolated runtime and properly licensed models.</td></tr>
+              <tr><td>Internet/API key</td><td>Gemini Live and some cloud integrations</td><td>Optional; not part of local inference.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="quickstart">
+          <h2>Quick start</h2>
+          <h3>Run the web app</h3>
+          <pre><code>npm ci
+cp .env.example .env.local
+npm run dev</code></pre>
+          <p>Run LiteRT-LM as a separate process, then open the local URL printed by Next.js. Do not expose ports publicly without understanding the authentication and network configuration.</p>
+          <h3>Local helper and network sharing</h3>
+          <pre><code>npm run dev:local</code></pre>
+          <p>This runs <code>scripts/start_local.py --share</code>. Read the script and its options before using it on a shared network.</p>
+          <h3>Build the full application</h3>
+          <pre><code>npm run build:all</code></pre>
+          <p>This builds the Next.js web app and the macOS shell. To create a test DMG, run <code>npm run package:macos</code> after meeting its packaging requirements.</p>
+        </section>
+
+        <section id="configuration">
+          <h2>Runtime configuration</h2>
+          <p>Copy the template to <code>.env.local</code>. This file is ignored by Git and must not be published.</p>
+          <pre><code>LITERTLM_BASE_URL=http://127.0.0.1:1235/v1
+# Optional:
+# LITERTLM_MODEL=model-name
+# LITERTLM_API_KEY=local
+# LITERTLM_EXECUTABLE=/path/to/litert-lm
+# LITERTLM_STARTUP_TIMEOUT=300</code></pre>
+          <p>Variable names and optional values depend on the server/runtime implementation in use. Never put real service credentials in source code or shareable configuration examples.</p>
+          <h3>Local data</h3>
+          <p>The workspace database and runtime index live in the local data directory. Use an appropriate backup method, restrict access to backup files, and do not commit user backups to the repository.</p>
+        </section>
+
+        <section id="tts">
+          <h2>Set up local TTS/ASR</h2>
+          <pre><code>python3.11 scripts/setup_local_tts.py</code></pre>
+          <p>The script creates an isolated environment at <code>tts_engine/.venv_tts/</code>, but does not download TTS source code or model weights. TTS-Indonesia-Gratis source and model assets are not included in this repository because they are third-party dependencies with their own terms. Follow the <a href="https://github.com/drat/TTS-Indonesia-Gratis">upstream repository instructions</a>, place the required source and assets at the paths checked by the setup script, then run setup. The upstream README states that its model must not be used commercially; review all licenses before using or redistributing these assets. TTS is optional.</p>
+          <p>If TTS fails, check the Python version, package installation, model availability, local port, and process logs. Do not copy large models or runtime output into GitHub.</p>
+        </section>
+
+        <section id="development">
+          <h2>Development and testing</h2>
+          <pre><code>npm test
+npm run lint
+npm run typecheck
+npm run build</code></pre>
+          <p>For changes to streaming, state, rendering, APIs, or server flows, use <code>npm run build:all</code> to verify both web and native targets. Regression tests are in <code>tests/</code>.</p>
+          <p>Documentation-only changes do not require an application build. Code changes should preserve the project's existing conventions and formatting.</p>
+        </section>
+
+        <section id="privacy">
+          <h2>Privacy, security, and distribution</h2>
+          <ul>
+            <li>Do not commit <code>.env.local</code>, API keys, the local database, backup archives, Python environments, models, or build output.</li>
+            <li>Do not treat cloud services as local. Review what data is sent to a provider before enabling an integration.</li>
+            <li>Use LAN sharing only on trusted networks. HTTPS and network configuration determine whether other devices can access the app.</li>
+            <li>Review download and setup scripts before running them.</li>
+            <li>Unsigned or unnotarized macOS packages are for testing; public distribution may require Apple signing and notarization.</li>
+            <li>Preserve vendor and TTS license notices.</li>
+          </ul>
+          <div class="callout warning"><strong>Licensing:</strong> the repository owner should choose a license for the main project. Vendored components, models, voices, and third-party assets have separate licenses; review the applicable files before redistribution.</div>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <h3>The UI cannot reach LiteRT-LM</h3>
+          <ul><li>Verify that the model server is running.</li><li>Check <code>LITERTLM_BASE_URL</code> and the port.</li><li>Inspect the Next.js logs and model server API response.</li></ul>
+          <h3>Visual renderers do not appear</h3>
+          <ul><li>Verify required assets exist in <code>public/vendor/</code>.</li><li>Check browser Console and Network for asset-loading errors.</li><li>Ensure Mermaid/Chart.js/TeX input is valid and not excessively large.</li></ul>
+          <h3>TTS or camera/microphone fails</h3>
+          <ul><li>Check macOS/browser permissions and input/output devices.</li><li>Make sure the local runtime and models are installed.</li><li>Camera/microphone access across devices generally requires a secure HTTPS context.</li></ul>
+          <h3>Native build fails</h3>
+          <ul><li>Install Xcode Command Line Tools and verify the Swift compiler is available.</li><li>Follow the toolchain versions reported by the packaging scripts.</li><li>Run tests/lint/type checks before retrying packaging.</li></ul>
+        </section>
+
+        <section id="structure">
+          <h2>Repository structure</h2>
+          <table>
+            <thead><tr><th>Path</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>src/app/</code></td><td>Next.js UI/API routes, metadata, and stylesheets.</td></tr>
+              <tr><td><code>src/components/</code></td><td>Workspace and interactive components.</td></tr>
+              <tr><td><code>src/lib/</code></td><td>Runtime helpers, persistence, renderers, and data processing.</td></tr>
+              <tr><td><code>public/vendor/</code></td><td>Local renderer assets and license notices.</td></tr>
+              <tr><td><code>macos/</code></td><td>Swift shell, build, and macOS packaging.</td></tr>
+              <tr><td><code>scripts/</code></td><td>Development, backup, and TTS setup helpers.</td></tr>
+              <tr><td><code>tests/</code></td><td>Node.js test suite.</td></tr>
+              <tr><td><code>docs/</code></td><td>Static Indonesian/English documentation.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="pages">
+          <h2>Publish the GitHub Pages documentation</h2>
+          <ol>
+            <li>Push the <code>main</code> branch to GitHub.</li>
+            <li>Open the repository's <strong>Settings → Pages</strong>.</li>
+            <li>Under <strong>Build and deployment</strong>, select <strong>GitHub Actions</strong> as the source.</li>
+            <li>The <code>.github/workflows/pages.yml</code> workflow deploys <code>docs/</code> on pushes to <code>main</code> or when run manually.</li>
+            <li>Wait for the workflow to finish, then use the Pages URL shown in GitHub Actions.</li>
+          </ol>
+          <p>If deployment fails, verify Pages is enabled, the workflow has the required permissions, and the <code>github-pages</code> environment is available.</p>
+        </section>
+
+        <footer class="docs-footer">EduVis LiteRT Studio · Documentation may change with the source code. Verify actual configuration and licenses before distribution.</footer>
+      </main>
+    </div>
+  </body>
+</html>
