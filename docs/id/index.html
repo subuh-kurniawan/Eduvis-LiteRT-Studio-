@@ -17,7 +17,7 @@
           <a href="#ringkasan">Ringkasan</a><a href="#fitur">Fitur</a><a href="#arsitektur">Arsitektur</a>
           <a href="#persyaratan">Persyaratan</a><a href="#mulai">Mulai cepat</a><a href="#konfigurasi">Konfigurasi</a>
           <a href="#screenshots">Screenshot</a><a href="#tts">TTS lokal</a><a href="#pengembangan">Pengembangan</a><a href="#privasi">Privasi</a>
-          <a href="#troubleshooting">Pemecahan masalah</a><a href="#struktur">Struktur proyek</a><a href="#pages">GitHub Pages</a>
+          <a href="#troubleshooting">Pemecahan masalah</a><a href="#struktur">Struktur proyek</a><a href="#projects">Proyek pengembang</a>
         </nav>
       </aside>
       <main class="docs-content">
@@ -205,16 +205,43 @@ npm run build</code></pre>
           </table>
         </section>
 
-        <section id="pages">
-          <h2>Menerbitkan dokumentasi GitHub Pages</h2>
-          <ol>
-            <li>Push branch <code>main</code> ke GitHub.</li>
-            <li>Buka repository <strong>Settings → Pages</strong>.</li>
-            <li>Pada <strong>Build and deployment</strong>, pilih source <strong>GitHub Actions</strong>.</li>
-            <li>Workflow <code>.github/workflows/pages.yml</code> akan mengirim isi <code>docs/</code> saat ada push ke <code>main</code> atau dijalankan manual.</li>
-            <li>Tunggu workflow selesai, lalu gunakan URL Pages yang ditampilkan GitHub Actions.</li>
-          </ol>
-          <p>Jika deployment gagal, pastikan Pages diaktifkan, workflow memiliki permissions yang diperlukan, dan environment <code>github-pages</code> tersedia.</p>
+        <section id="projects">
+          <h2>Proyek lain dari pengembang</h2>
+          <p>Jelajahi aplikasi, eksperimen, dan dokumentasi lain yang dibuat oleh pengembang.</p>
+          <div class="project-grid">
+            <a class="project-card" href="https://subuh-kurniawan.github.io/mac-home-server/" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Live project</span><h3>Home Media Cast Server</h3>
+              <p>Ubah Mac lama menjadi server media rumah dan siaran yang selalu aktif.</p><span class="project-open">Buka proyek ↗</span>
+            </a>
+            <a class="project-card" href="https://subuh-kurniawan.github.io/EduVis-AI-Galery/" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Live project</span><h3>EduVis AI Gallery</h3>
+              <p>Jelajahi workspace AI on-device, interaksi suara, dan demo SwiftUI native.</p><span class="project-open">Buka proyek ↗</span>
+            </a>
+            <a class="project-card" href="https://subuh-kurniawan.github.io/On_device_AI/index_jv.html" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Eksperimen browser</span><h3>On-device AI</h3>
+              <p>Eksperimen AI di browser dengan WebLLM, WebGPU, Pyodide, PGlite, dan fitur suara.</p><span class="project-open">Buka proyek ↗</span>
+            </a>
+            <a class="project-card" href="https://github.com/subuh-kurniawan/scrcpy-plus" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">GitHub repository</span><h3>scrcpy-plus</h3>
+              <p>Suite GUI lintas platform untuk scrcpy, ADB, dan alur kerja perangkat Android.</p><span class="project-open">Lihat repository ↗</span>
+            </a>
+            <a class="project-card" href="https://subuh-kurniawan.github.io/YouTube-Glow-Studio/" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Live project</span><h3>YouTube Glow Studio</h3>
+              <p>Efek ambient lighting dan visual real-time untuk pengalaman menonton YouTube.</p><span class="project-open">Buka proyek ↗</span>
+            </a>
+            <a class="project-card" href="https://subuh-kurniawan.github.io/EduVis-SmartCast/" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Panduan pengguna</span><h3>EduVis SmartCast</h3>
+              <p>Panduan operasional siaran sekolah, jadwal, audio, kiosk, dan perangkat.</p><span class="project-open">Buka panduan ↗</span>
+            </a>
+            <a class="project-card" href="https://subuh-kurniawan.github.io/Ultimate-Network-Tool/" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">Live project</span><h3>Ultimate Network Tool</h3>
+              <p>Toolkit Python lintas platform untuk pemetaan jaringan dan diagnostik.</p><span class="project-open">Buka proyek ↗</span>
+            </a>
+            <a class="project-card" href="https://github.com/subuh-kurniawan/litert-lm-WebAssembly" target="_blank" rel="noopener noreferrer">
+              <span class="project-type">GitHub repository</span><h3>Gemma 4 Web Chat</h3>
+              <p>Jalankan model Gemma 4 di browser menggunakan MediaPipe dan WebAssembly.</p><span class="project-open">Lihat repository ↗</span>
+            </a>
+          </div>
         </section>
 
         <footer class="docs-footer">EduVis LiteRT Studio · Dokumentasi dapat berubah mengikuti source code. Periksa konfigurasi dan lisensi aktual sebelum distribusi.</footer>
