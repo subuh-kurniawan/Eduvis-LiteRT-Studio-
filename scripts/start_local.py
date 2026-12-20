@@ -589,22 +589,28 @@ def stop_process(process):
     if process is None or process.poll() is not None:
         return
     try:
-        pgid = os.getpgid(process.pid)
-        if pgid == process.pid:
-            os.killpg(pgid, signal.SIGTERM)
-        else:
+        if os.name == "nt":
             process.terminate()
+        else:
+            pgid = os.getpgid(process.pid)
+            if pgid == process.pid:
+                os.killpg(pgid, signal.SIGTERM)
+            else:
+                process.terminate()
     except OSError:
         process.terminate()
     try:
         process.wait(timeout=15)
     except subprocess.TimeoutExpired:
         try:
-            pgid = os.getpgid(process.pid)
-            if pgid == process.pid:
-                os.killpg(pgid, signal.SIGKILL)
-            else:
+            if os.name == "nt":
                 process.kill()
+            else:
+                pgid = os.getpgid(process.pid)
+                if pgid == process.pid:
+                    os.killpg(pgid, signal.SIGKILL)
+                else:
+                    process.kill()
         except OSError:
             process.kill()
         process.wait()
@@ -647,6 +653,11 @@ def run():
         help="Jalankan LiteRT-LM saja tanpa memulai server web.",
     )
     parser.add_argument(
+        "--desktop-supervised",
+        action="store_true",
+        help="Terima permintaan shutdown melalui stdin untuk proses aplikasi desktop.",
+    )
+    parser.add_argument(
         "--allow-missing-model",
         action="store_true",
         help="Jalankan antarmuka meskipun belum ada model LiteRT-LM yang diimpor.",
@@ -660,13 +671,13 @@ def run():
     environment.setdefault("LITERTLM_BASE_URL", DEFAULT_BASE_URL)
 
     # Ensure common macOS Node/Homebrew bins are on PATH when launched from Finder .app
-    extra_paths = [
+    extra_paths = [] if os.name == "nt" else [
         "/opt/homebrew/bin",
         "/usr/local/bin",
         "/Library/Frameworks/Python.framework/Versions/3.14/bin",
     ]
     current_path = environment.get("PATH", "")
-    environment["PATH"] = ":".join([*extra_paths, current_path])
+    environment["PATH"] = os.pathsep.join([*extra_paths, current_path])
     environment["PORT"] = str(args.port)
     environment["LITERT_LAN_HTTPS_PORT"] = str(args.https_port)
 
@@ -745,9 +756,21 @@ def run():
         if litert_process is None:
             return 0
         print("[launcher] LiteRT-LM aktif; menunggu aplikasi ditutup.", flush=True)
+        shutdown_requested = threading.Event()
+        if args.desktop_supervised:
+            def wait_for_shutdown_request():
+                try:
+                    for line in sys.stdin:
+                        if line.strip() == "EDUVIS_DESKTOP_SHUTDOWN":
+                            shutdown_requested.set()
+                            return
+                except OSError as error:
+                    print(f"[launcher] Tidak dapat membaca sinyal shutdown: {error}", file=sys.stderr)
+
+            threading.Thread(target=wait_for_shutdown_request, daemon=True).start()
         try:
-            while True:
-                time.sleep(3600)
+            while not shutdown_requested.wait(3600):
+                pass
         except KeyboardInterrupt:
             return 0
         finally:

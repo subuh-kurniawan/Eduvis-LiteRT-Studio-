@@ -16,21 +16,33 @@
         <nav aria-label="Daftar isi">
           <a href="#ringkasan">Ringkasan</a><a href="#fitur">Fitur</a><a href="#arsitektur">Arsitektur</a>
           <a href="#persyaratan">Persyaratan</a><a href="#mulai">Mulai cepat</a><a href="#konfigurasi">Konfigurasi</a>
-          <a href="#tts">TTS lokal</a><a href="#pengembangan">Pengembangan</a><a href="#privasi">Privasi</a>
+          <a href="#screenshots">Screenshot</a><a href="#tts">TTS lokal</a><a href="#pengembangan">Pengembangan</a><a href="#privasi">Privasi</a>
           <a href="#troubleshooting">Pemecahan masalah</a><a href="#struktur">Struktur proyek</a><a href="#pages">GitHub Pages</a>
         </nav>
       </aside>
       <main class="docs-content">
         <p class="eyebrow">PANDUAN PROYEK</p>
         <h1>EduVis LiteRT Studio</h1>
-        <p class="lead">Workspace AI lokal untuk chat, Generative UI, agent tools, analisis dokumen, dan aplikasi native macOS—dengan integrasi cloud opsional yang dijelaskan secara eksplisit.</p>
+        <p class="lead">Workspace AI lokal untuk chat, Generative UI, agent tools, analisis dokumen, dan aplikasi desktop macOS, Windows, serta Linux—dengan integrasi cloud opsional yang dijelaskan secara eksplisit.</p>
         <p><a href="../">Pilih bahasa dokumentasi</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-#readme">Buka README repository</a> · <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-">Repository GitHub</a></p>
+
+        <section id="screenshots">
+          <h2>Screenshot aplikasi</h2>
+          <p>Contoh tampilan workspace dan fitur visual. Pilih gambar untuk melihat ukuran penuh.</p>
+          <div class="screenshot-gallery">
+            <figure><a href="../img/img1.webp"><img src="../img/img1.webp" alt="Workspace EduVis LiteRT Studio dalam mode gelap" loading="lazy" decoding="async"></a><figcaption>Workspace chat dalam mode gelap.</figcaption></figure>
+            <figure><a href="../img/img2.webp"><img src="../img/img2.webp" alt="Workspace EduVis LiteRT Studio dalam mode terang" loading="lazy" decoding="async"></a><figcaption>Workspace chat dalam mode terang.</figcaption></figure>
+            <figure><a href="../img/img3.webp"><img src="../img/img3.webp" alt="Visualisasi flowchart di workspace EduVis" loading="lazy" decoding="async"></a><figcaption>Hasil visualisasi diagram dan kontrol render.</figcaption></figure>
+            <figure><a href="../img/img4.webp"><img src="../img/img4.webp" alt="Workspace EduVis dengan panel tambahan" loading="lazy" decoding="async"></a><figcaption>Workspace dengan panel dan kontrol tambahan.</figcaption></figure>
+            <figure><a href="../img/img5.webp"><img src="../img/img5.webp" alt="Tampilan percakapan pada workspace EduVis" loading="lazy" decoding="async"></a><figcaption>Contoh tampilan percakapan.</figcaption></figure>
+          </div>
+        </section>
 
         <section id="ringkasan">
           <h2>Ringkasan</h2>
-          <p>EduVis LiteRT Studio menggabungkan antarmuka Next.js/React dengan runtime LiteRT-LM lokal yang kompatibel dengan API OpenAI. Aplikasi menyediakan beberapa mode percakapan, renderer visual, penyimpanan workspace lokal, dan shell macOS berbasis Swift/WebKit.</p>
+          <p>EduVis LiteRT Studio menggabungkan antarmuka Next.js/React dengan runtime LiteRT-LM lokal yang kompatibel dengan API OpenAI. Aplikasi menyediakan beberapa mode percakapan, renderer visual, dan penyimpanan workspace lokal. Shell Swift/WebKit digunakan pada macOS; shell Electron menjalankan server Next.js lokal pada Windows dan Linux.</p>
           <div class="callout"><strong>Catatan privasi:</strong> model LiteRT-LM dapat dijalankan lokal. Gemini Live adalah integrasi eksternal yang memerlukan internet dan API key; jangan menganggap semua fitur atau semua sumber data sepenuhnya offline.</div>
-          <p>Data thread, dokumen, memori, dan artefak workspace disimpan oleh aplikasi pada mesin yang menjalankan server. Pada konfigurasi lokal, basis data utama berada di <code>.data/litert-openui.db</code>. Lindungi direktori ini seperti data pengguna lainnya.</p>
+          <p>Data thread, dokumen, memori, dan artefak workspace disimpan oleh aplikasi pada mesin yang menjalankan server. Pada konfigurasi lokal, basis data utama berada di <code>.data/litert-openui.db</code>; aplikasi desktop menyimpannya pada direktori data pengguna OS. Lindungi direktori ini seperti data pengguna lainnya.</p>
         </section>
 
         <section id="fitur">
@@ -54,6 +66,7 @@
             <li>Antarmuka Bahasa Indonesia/English melalui tombol ID/EN; pilihan bahasa disimpan secara lokal di browser.</li>
             <li>Sinkronisasi real-time antar tab/perangkat melalui endpoint SSE aplikasi.</li>
             <li>Shell native macOS untuk pemilih berkas, clipboard, izin perangkat, dan berbagi LAN yang dikonfigurasi aplikasi.</li>
+            <li>Aplikasi Windows/Linux memakai Electron dan mengemas server Next.js. Installer Windows dan paket AppImage/DEB dibangun pada runner OS yang sesuai melalui GitHub Actions.</li>
             <li>TTS/ASR lokal tersedia setelah runtime serta dependensi yang diperlukan dipasang.</li>
           </ul>
         </section>
@@ -61,7 +74,7 @@
         <section id="arsitektur">
           <h2>Arsitektur dan alur data</h2>
           <ol>
-            <li>Browser atau shell macOS memuat UI Next.js.</li>
+            <li>Browser, shell Swift/WebKit macOS, atau shell Electron Windows/Linux memuat UI Next.js.</li>
             <li>UI mengirim permintaan ke route aplikasi Next.js.</li>
             <li>Route chat meneruskan inferensi ke endpoint LiteRT-LM yang dikonfigurasi, biasanya di loopback.</li>
             <li>Workspace menyimpan thread dan data lokal melalui modul persistence/SQLite.</li>
@@ -79,6 +92,7 @@
               <tr><td>Node.js dan npm</td><td>Pengembangan/build web</td><td>Gunakan lockfile dengan <code>npm ci</code>.</td></tr>
               <tr><td>LiteRT-LM</td><td>Inferensi model lokal</td><td>Jalankan server di URL OpenAI-compatible yang tersedia untuk aplikasi.</td></tr>
               <tr><td>macOS + Xcode CLT</td><td>Build aplikasi native</td><td>Toolchain Swift/SDK harus tersedia.</td></tr>
+              <tr><td>Windows atau Linux</td><td>Build installer Electron</td><td>Build dijalankan pada OS target; pengguna dapat memakai artefak GitHub Actions.</td></tr>
               <tr><td>Python 3.11</td><td>TTS/ASR lokal</td><td>Setup runtime terisolasi dan model sesuai lisensi.</td></tr>
               <tr><td>Internet/API key</td><td>Gemini Live dan integrasi cloud tertentu</td><td>Opsional; bukan bagian dari inferensi lokal.</td></tr>
             </tbody>
@@ -97,7 +111,24 @@ npm run dev</code></pre>
           <p>Perintah ini menjalankan <code>scripts/start_local.py --share</code>. Baca script dan opsi yang tersedia sebelum menggunakannya pada jaringan bersama.</p>
           <h3>Membangun seluruh aplikasi</h3>
           <pre><code>npm run build:all</code></pre>
-          <p>Perintah ini membangun web Next.js dan shell macOS. Untuk paket DMG pengujian, gunakan <code>npm run package:macos</code> setelah persyaratan packaging terpenuhi.</p>
+          <p>Perintah ini membangun web Next.js dan shell native macOS. Packaging DMG saat ini hanya mendukung Mac Apple Silicon. Siapkan Xcode Command Line Tools, Python framework 3.14 di <code>/Library/Frameworks/Python.framework/Versions/3.14</code>, serta Python 3.11 Homebrew di <code>/opt/homebrew/opt/python@3.11/Frameworks/Python.framework/Versions/3.11</code>. Script mengunduh Node.js 24.24.0 dan memverifikasi checksum SHA-256, sehingga akses internet diperlukan.</p>
+          <pre><code>npm ci
+npm run package:macos</code></pre>
+          <p><code>package:macos</code> menjalankan <code>build:all</code> sebelum packaging, jadi tidak perlu menjalankan build tersebut secara terpisah. DMG uji unsigned dan checksum berada di <code>dist/macos/</code>; nama DMG saat ini <code>EduVis-LiteRT-Studio-1.0.0-macos-arm64-unsigned-test.dmg</code>.</p>
+          <h3>Build desktop Windows</h3>
+          <p>Jalankan pada Windows x64 untuk mencoba atau membuat installer Electron:</p>
+          <pre><code>npm ci
+npm run desktop:dev</code></pre>
+          <p><code>desktop:dev</code> menjalankan UI Electron dengan server Next.js development. Tutup aplikasi development sebelum menjalankan perintah packaging di bawah. <code>desktop:package</code> membangun server standalone lalu membuat installer NSIS x64 di <code>dist/desktop/installers/</code>.</p>
+          <pre><code>npm run desktop:package</code></pre>
+          <h3>Build desktop Linux</h3>
+          <p>Jalankan pada Linux x64; script menghasilkan AppImage dan paket DEB:</p>
+          <pre><code>npm ci
+npm run desktop:package</code></pre>
+          <p>Installer Electron harus dibuat pada OS target. Workflow berjalan otomatis saat push ke <code>main</code> yang mengubah source terkait, atau dapat dijalankan manual. Dari macOS, buka workflow <a href="https://github.com/subuh-kurniawan/Eduvis-LiteRT-Studio-/actions/workflows/desktop-build.yml">Build Windows and Linux desktop apps</a> melalui tab GitHub Actions. Setelah job selesai, unduh artefak Windows/Linux dari halaman run; artefak tersedia selama 30 hari.</p>
+          <p>Untuk distribusi lintas pengguna, build macOS membutuhkan penandatanganan dan notarization sesuai kebutuhan Apple. Build Windows/Linux dan paket macOS merupakan target terpisah.</p>
+          <p>Pada penggunaan pertama, aplikasi menawarkan pemasangan CLI LiteRT-LM setelah konfirmasi. Python 3.10+ dan koneksi ke PyPI diperlukan; CLI dipasang ke virtual environment terisolasi di direktori data aplikasi. Model tidak disertakan atau diunduh. Tambahkan model secara terpisah, lalu gunakan menu <strong>Runtime lokal</strong> untuk memulai atau memulai ulang server.</p>
+          <p>Setup TTS/ASR juga opsional dan meminta konfirmasi sebelum mengunduh dependensi Python. Python 3.11 diperlukan. Source dan model pihak ketiga tidak dikemas atau diunduh aplikasi. Tinjau lisensi upstream, salin aset ke folder yang dibuka melalui <strong>Runtime lokal → Buka folder data TTS/ASR</strong>, lalu pilih <strong>Siapkan TTS/ASR lokal</strong>. Virtual environment TTS disimpan di direktori data pengguna.</p>
         </section>
 
         <section id="konfigurasi">
@@ -117,7 +148,7 @@ npm run dev</code></pre>
         <section id="tts">
           <h2>Menyiapkan TTS/ASR lokal</h2>
           <pre><code>python3.11 scripts/setup_local_tts.py</code></pre>
-          <p>Script membuat environment terpisah di <code>tts_engine/.venv_tts/</code>, tetapi tidak mengunduh source TTS atau bobot model. Source TTS-Indonesia-Gratis dan aset model tidak disertakan di repository ini karena merupakan dependensi pihak ketiga dengan ketentuan penggunaan tersendiri. Ikuti petunjuk di <a href="https://github.com/drat/TTS-Indonesia-Gratis">repository upstream</a>, tempatkan source dan aset yang diperlukan pada path yang diperiksa script, lalu jalankan setup. README upstream menyatakan model tidak boleh digunakan untuk tujuan komersial; tinjau seluruh lisensi sebelum memakai atau mendistribusikan aset. TTS bersifat opsional.</p>
+          <p>Script membuat environment terpisah di <code>tts_engine/.venv_tts/</code> untuk pengembangan. Pada aplikasi desktop, environment disimpan di folder data pengguna pada subfolder <code>tts_engine/.venv_tts/</code>. Setup tidak mengunduh source TTS atau bobot model. Source TTS-Indonesia-Gratis dan aset model tidak disertakan di repository ini karena merupakan dependensi pihak ketiga dengan ketentuan penggunaan tersendiri. Ikuti petunjuk di <a href="https://github.com/drat/TTS-Indonesia-Gratis">repository upstream</a>, tempatkan source dan aset yang diperlukan pada folder data TTS desktop, lalu jalankan setup. README upstream menyatakan model tidak boleh digunakan untuk tujuan komersial; tinjau seluruh lisensi sebelum memakai atau mendistribusikan aset. TTS bersifat opsional.</p>
           <p>Jika TTS gagal, periksa versi Python, instalasi paket, ketersediaan model, port lokal, dan log proses. Jangan menyalin model besar atau output runtime ke GitHub.</p>
         </section>
 
@@ -153,7 +184,7 @@ npm run build</code></pre>
           <h3>TTS atau kamera/mikrofon gagal</h3>
           <ul><li>Periksa permission macOS/browser dan perangkat input/output.</li><li>Pastikan runtime lokal dan model sudah disiapkan.</li><li>Fitur kamera/mikrofon lintas perangkat biasanya memerlukan konteks aman HTTPS.</li></ul>
           <h3>Build native gagal</h3>
-          <ul><li>Pasang Xcode Command Line Tools dan pastikan Swift compiler tersedia.</li><li>Ikuti versi toolchain yang disebut script packaging.</li><li>Jalankan tes/lint/typecheck sebelum mengulang packaging.</li></ul>
+          <ul><li>Untuk macOS, pasang Xcode Command Line Tools dan pastikan Swift compiler tersedia.</li><li>Build Electron harus berjalan pada Windows atau Linux target; periksa log workflow dan dependensi sistem Linux.</li><li>Ikuti versi toolchain yang disebut script packaging dan jalankan tes/lint/typecheck sebelum mengulang build.</li></ul>
         </section>
 
         <section id="struktur">
@@ -165,6 +196,7 @@ npm run build</code></pre>
               <tr><td><code>src/components/</code></td><td>Workspace dan komponen interaktif.</td></tr>
               <tr><td><code>src/lib/</code></td><td>Helper runtime, persistence, renderer, dan pemrosesan data.</td></tr>
               <tr><td><code>public/vendor/</code></td><td>Asset renderer lokal beserta pemberitahuan lisensinya.</td></tr>
+              <tr><td><code>desktop/</code></td><td>Main process Electron untuk aplikasi Windows/Linux.</td></tr>
               <tr><td><code>macos/</code></td><td>Shell Swift, build, dan packaging macOS.</td></tr>
               <tr><td><code>scripts/</code></td><td>Helper development, backup, dan setup TTS.</td></tr>
               <tr><td><code>tests/</code></td><td>Suite tes Node.js.</td></tr>

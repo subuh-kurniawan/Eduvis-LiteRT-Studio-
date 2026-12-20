@@ -35,6 +35,22 @@ const nextConfig: NextConfig = {
       "./backups/**",
     ],
   },
+  ...(process.env.DOCKER_STANDALONE
+    ? {
+        outputFileTracingIncludes: {
+          "/*": [
+            "./node_modules/next/dist/server/**/*.js",
+            "./node_modules/next/dist/lib/**/*.js",
+            "./node_modules/next/dist/build/**/*.js",
+            "./node_modules/next/dist/shared/**/*.js",
+            "./node_modules/next/dist/telemetry/**/*.js",
+            "./node_modules/next/dist/trace/**/*.js",
+            "./node_modules/next/dist/client/**/*.js",
+            "./node_modules/next/dist/cli/**/*.js",
+          ],
+        },
+      }
+    : {}),
   turbopack: {
     root: process.cwd(),
   },

@@ -12,14 +12,18 @@ export const runtime = "nodejs";
 
 const execFileAsync = promisify(execFile);
 
-const LOCAL_TTS_DIR = path.join(process.cwd(), "tts_engine");
-const LOCAL_TTS_SCRIPT = path.join(LOCAL_TTS_DIR, "tts_server.py");
+const LOCAL_TTS_CODE_DIR = path.join(process.cwd(), "tts_engine");
+const LOCAL_TTS_DIR = process.env.LITERT_TTS_DATA_DIR?.trim()
+  ? path.resolve(process.env.LITERT_TTS_DATA_DIR)
+  : LOCAL_TTS_CODE_DIR;
+const LOCAL_TTS_SCRIPT = path.join(LOCAL_TTS_CODE_DIR, "tts_server.py");
 const LOCAL_TTS_PORT = Number(process.env.LITERT_TTS_PORT || 18766);
 const LOCAL_TTS_IDLE_TIMEOUT_MS = 120_000;
 
 function resolveTtsPythonExecutable(): string | null {
   const candidates = [
     process.env.LITERT_TTS_PYTHON,
+    path.join(LOCAL_TTS_DIR, ".venv_tts", "Scripts", "python.exe"),
     path.join(LOCAL_TTS_DIR, ".venv_tts", "bin", "python3"),
     path.join(LOCAL_TTS_DIR, ".venv_tts", "bin", "python"),
   ].filter((p): p is string => Boolean(p && p.trim()));
@@ -270,6 +274,7 @@ async function ensureNeuralTtsProcess(): Promise<void> {
         ...process.env,
         LITERT_TTS_PORT: String(LOCAL_TTS_PORT),
         PYTHONDONTWRITEBYTECODE: "1",
+        LITERT_TTS_DATA_DIR: LOCAL_TTS_DIR,
       };
       if (process.env.LITERT_TTS_PYTHONHOME) {
         ttsEnv.PYTHONHOME = process.env.LITERT_TTS_PYTHONHOME;

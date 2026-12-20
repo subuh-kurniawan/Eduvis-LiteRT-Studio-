@@ -3,16 +3,25 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import venv
 from pathlib import Path
 
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
-ENGINE_DIR = ROOT_DIR / "tts_engine"
+SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SCRIPT_DIR.parent
+ENGINE_DIR = Path(
+    os.environ.get("LITERT_TTS_DATA_DIR", str(ROOT_DIR / "tts_engine"))
+).expanduser()
 VENV_DIR = ENGINE_DIR / ".venv_tts"
-REQUIREMENTS_FILE = ENGINE_DIR / "requirements-live.txt"
+REQUIREMENTS_FILE = Path(
+    os.environ.get(
+        "LITERT_TTS_REQUIREMENTS_FILE",
+        str(ROOT_DIR / "tts_engine" / "requirements-live.txt"),
+    )
+).expanduser()
 REQUIRED_MODELS = (
     ENGINE_DIR / "models" / "piper" / "id_ID-news_tts-medium-q8.onnx",
     ENGINE_DIR / "models" / "piper" / "id_ID-news_tts-medium-q8.onnx.json",
@@ -43,7 +52,11 @@ def main() -> int:
         print(f"File dependency tidak ditemukan: {REQUIREMENTS_FILE}", file=sys.stderr)
         return 1
 
-    python_executable = VENV_DIR / "bin" / "python3"
+    python_executable = (
+        VENV_DIR / "Scripts" / "python.exe"
+        if os.name == "nt"
+        else VENV_DIR / "bin" / "python3"
+    )
     if not python_executable.is_file():
         print(f"Membuat virtualenv TTS terisolasi di {VENV_DIR}")
         venv.EnvBuilder(with_pip=True).create(VENV_DIR)

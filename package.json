@@ -2,16 +2,22 @@
   "name": "litert-openui",
   "version": "0.1.0",
   "private": true,
+  "main": "desktop/main.mjs",
   "scripts": {
     "generate": "openui --no-telemetry generate src/lib/library.ts --spec --out src/generated/spec.json",
-    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev",
+    "dev": "cross-env NEXT_TELEMETRY_DISABLED=1 next dev",
+    "desktop:dev": "electron desktop/main.mjs",
+    "desktop:smoke": "electron desktop/main.mjs --smoke-test",
+    "desktop:smoke:production": "npm run build:desktop && electron desktop/main.mjs --production-smoke-test --smoke-test",
+    "build:desktop": "cross-env DOCKER_STANDALONE=1 npm run build && node scripts/prepare_desktop.mjs",
+    "desktop:package": "node scripts/package_desktop.mjs",
     "dev:local": "python3 scripts/start_local.py --share",
     "build:macos": "python3 macos/build_macos_app.py",
     "build:web": "npm run build",
-    "build:all": "DOCKER_STANDALONE=1 npm run build && npm run build:macos",
+    "build:all": "cross-env DOCKER_STANDALONE=1 npm run build && npm run build:macos",
     "package:macos": "npm run build:all && python3 macos/package_macos.py",
     "prebuild": "npm run generate",
-    "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack",
+    "build": "cross-env NEXT_TELEMETRY_DISABLED=1 next build --webpack",
     "start": "next start",
     "test": "node --test tests/*.test.mjs",
     "lint": "eslint",
@@ -38,13 +44,75 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^5"
   },
   "allowScripts": {
     "@openuidev/lang-core": true,
     "sharp": true,
     "unrs-resolver": true
+  },
+  "build": {
+    "appId": "com.litert.studio.desktop",
+    "productName": "EduVis LiteRT Studio",
+    "asar": true,
+    "directories": {
+      "buildResources": "dist/desktop",
+      "output": "dist/desktop/installers"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/desktop/next",
+        "to": "next"
+      },
+      {
+        "from": "dist/desktop/eduvis-icon.png",
+        "to": "eduvis-icon.png"
+      }
+    ],
+    "win": {
+      "icon": "dist/desktop/eduvis-icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "icon": "dist/desktop/eduvis-icon.png",
+      "category": "Education",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
   }
 }

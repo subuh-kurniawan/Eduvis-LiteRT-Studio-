@@ -32,9 +32,11 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 # Base paths
-ROOT_DIR = Path(__file__).resolve().parent
-VENV_PYTHON = ROOT_DIR / ".venv_tts" / "bin" / "python3"
-BIN_TTS = ROOT_DIR / ".venv_tts" / "bin" / "tts"
+CODE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(os.environ.get("LITERT_TTS_DATA_DIR", str(CODE_DIR))).expanduser()
+VENV_BIN_DIR = ROOT_DIR / ".venv_tts" / ("Scripts" if os.name == "nt" else "bin")
+VENV_PYTHON = VENV_BIN_DIR / ("python.exe" if os.name == "nt" else "python3")
+BIN_TTS = VENV_BIN_DIR / ("tts.exe" if os.name == "nt" else "tts")
 DATA_DIR = ROOT_DIR / "TTS-Indonesia-Gratis" / "g2p_id" / "data"
 CONFIG_FILE = ROOT_DIR / "TTS-Indonesia-Gratis" / "config.json"
 MODEL_FILE = ROOT_DIR / "models" / "tts_indonesia" / "checkpoint_1260000-inference.pth"
